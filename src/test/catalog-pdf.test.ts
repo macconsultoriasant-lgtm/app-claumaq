@@ -6,6 +6,7 @@ import {
   normalizeCatalogProduct,
   resolveSiteCategory,
 } from "@/lib/catalog-pdf";
+import { FRILUX_CATALOG_PRODUCTS } from "@/lib/frilux-catalog-seed";
 import { REFRIRANGEL_CATALOG_PRODUCTS } from "@/lib/refrirangel-catalog-seed";
 import { RHINO_CATALOG_PRODUCTS } from "@/lib/rhino-catalog-seed";
 import { SUPRITECS_CATALOG_PRODUCTS } from "@/lib/supritecs-catalog-seed";
@@ -101,6 +102,38 @@ describe("catalog PDF normalization and site category mapping", () => {
         SITE_CATEGORIES,
       ),
     ).toBe("Preparação");
+    expect(
+      resolveSiteCategory(
+        "Cervejeira Vertical",
+        "Cervejeira Vertical",
+        "Cervejeira Vertical 570 L",
+        SITE_CATEGORIES,
+      ),
+    ).toBe("Refrigeração");
+    expect(
+      resolveSiteCategory(
+        "Estante de Parede",
+        "Estante de Parede",
+        "Estante de Parede MDF Preto",
+        SITE_CATEGORIES,
+      ),
+    ).toBe("Padaria");
+    expect(
+      resolveSiteCategory(
+        "Buffet Modulado Pop",
+        "Buffet Modulado Pop",
+        "Buffet Quente Modulado Pop 6 GNs",
+        SITE_CATEGORIES,
+      ),
+    ).toBe("Cocção");
+    expect(
+      resolveSiteCategory(
+        "Buffet Modulado Pop",
+        "Buffet Modulado Pop",
+        "Módulo para Balança Buffet Pop",
+        SITE_CATEGORIES,
+      ),
+    ).toBe("Mobiliário Inox");
   });
 
   test("normalizes extracted catalog products, deduplicates SKUs, and enforces field limits", () => {
@@ -198,6 +231,35 @@ describe("catalog PDF normalization and site category mapping", () => {
       const abs = path.resolve(process.cwd(), "public", rel);
       expect(fs.existsSync(abs)).toBe(true);
       expect(fs.statSync(abs).size).toBeGreaterThan(5_000);
+    }
+  });
+
+  test("assigns an existing local Frilux image to every Frilux catalog product with unique SKUs across catalogs", () => {
+    expect(FRILUX_CATALOG_PRODUCTS).toHaveLength(169);
+    const skus = new Set<string>();
+    for (const item of FRILUX_CATALOG_PRODUCTS) {
+      expect(skus.has(item.sku)).toBe(false);
+      skus.add(item.sku);
+      expect(["Refrigeração", "Padaria", "Cocção", "Mobiliário Inox"]).toContain(item.category);
+      expect(item.image_url).toBeTruthy();
+      expect(item.image_url).toMatch(/^\/assets\/frilux\/[A-Z0-9-]+\.(jpg|png|webp)$/);
+      const rel = item.image_url!.replace(/^\//, "");
+      const abs = path.resolve(process.cwd(), "public", rel);
+      expect(fs.existsSync(abs)).toBe(true);
+      expect(fs.statSync(abs).size).toBeGreaterThan(4_000);
+    }
+
+    const allSkus = new Set<string>();
+    for (const item of [
+      ...RHINO_CATALOG_PRODUCTS,
+      ...REFRIRANGEL_CATALOG_PRODUCTS,
+      ...SUPRITECS_CATALOG_PRODUCTS,
+      ...UPX_CATALOG_PRODUCTS,
+      ...FRILUX_CATALOG_PRODUCTS,
+    ]) {
+      const upper = item.sku.toUpperCase();
+      expect(allSkus.has(upper)).toBe(false);
+      allSkus.add(upper);
     }
   });
 });

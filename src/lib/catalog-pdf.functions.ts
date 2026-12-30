@@ -7,7 +7,13 @@ const extractInputSchema = z
   .object({
     pdfBase64: z.string().optional(),
     preset: z
-      .enum(["rhino-2025-2026", "refrirangel-catalogo-ii", "supritecs-2025", "upx-2026"])
+      .enum([
+        "rhino-2025-2026",
+        "refrirangel-catalogo-ii",
+        "supritecs-2025",
+        "upx-2026",
+        "frilux-2023",
+      ])
       .optional(),
     fileName: z.string().max(200).optional(),
     siteCategories: z.array(z.string().max(40)).max(100).default([]),

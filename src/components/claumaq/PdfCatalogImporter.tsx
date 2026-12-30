@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import {
+  ATTACHED_FRILUX_CATALOG,
   ATTACHED_REFRIRANGEL_CATALOG,
   ATTACHED_RHINO_CATALOG,
   ATTACHED_SUPRITECS_CATALOG,
@@ -19,6 +20,7 @@ import {
   type CatalogPdfExtractionResult,
   type CatalogPdfProduct,
 } from "@/lib/catalog-pdf";
+import { FRILUX_CATALOG_PRODUCTS } from "@/lib/frilux-catalog-seed";
 import { REFRIRANGEL_CATALOG_PRODUCTS } from "@/lib/refrirangel-catalog-seed";
 import { RHINO_CATALOG_PRODUCTS } from "@/lib/rhino-catalog-seed";
 import { SUPRITECS_CATALOG_PRODUCTS } from "@/lib/supritecs-catalog-seed";
@@ -162,7 +164,8 @@ export function PdfCatalogImporter({
       | typeof ATTACHED_RHINO_CATALOG
       | typeof ATTACHED_REFRIRANGEL_CATALOG
       | typeof ATTACHED_SUPRITECS_CATALOG
-      | typeof ATTACHED_UPX_CATALOG,
+      | typeof ATTACHED_UPX_CATALOG
+      | typeof ATTACHED_FRILUX_CATALOG,
     items: ReadonlyArray<CatalogPdfProduct & { tag?: string | null }>,
   ) {
     setErrorMsg(null);
@@ -192,7 +195,8 @@ export function PdfCatalogImporter({
       | typeof ATTACHED_RHINO_CATALOG
       | typeof ATTACHED_REFRIRANGEL_CATALOG
       | typeof ATTACHED_SUPRITECS_CATALOG
-      | typeof ATTACHED_UPX_CATALOG,
+      | typeof ATTACHED_UPX_CATALOG
+      | typeof ATTACHED_FRILUX_CATALOG,
   ) {
     setErrorMsg(null);
     setAnalyzing(true);
@@ -530,6 +534,48 @@ export function PdfCatalogImporter({
                 </Button>
                 <a
                   href={ATTACHED_UPX_CATALOG.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-gold-deep hover:underline"
+                >
+                  Abrir PDF <ExternalLink className="size-3.5" />
+                </a>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between gap-2 rounded-md border border-border bg-card p-3">
+              <div>
+                <p className="flex items-center gap-1.5 text-sm font-bold text-primary">
+                  <FileText className="size-4 text-gold-deep" /> {ATTACHED_FRILUX_CATALOG.label}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Visacoolers, cervejeiras, conservadores, ilhas, minicâmaras, balcões inox e chopp,
+                  pass-through, fermentação, vitrines modulares e buffets.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() =>
+                    handleLoadAttachedCatalog(ATTACHED_FRILUX_CATALOG, FRILUX_CATALOG_PRODUCTS)
+                  }
+                  disabled={analyzing || importing}
+                >
+                  <Sparkles className="size-4" /> Carregar itens
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleAnalyzeAttachedCatalog(ATTACHED_FRILUX_CATALOG)}
+                  disabled={analyzing || importing}
+                >
+                  {analyzing ? <Loader2 className="size-4 animate-spin" /> : null}
+                  {analyzing ? "Analisando..." : "Extrair via IA"}
+                </Button>
+                <a
+                  href={ATTACHED_FRILUX_CATALOG.href}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 text-xs font-bold text-gold-deep hover:underline"

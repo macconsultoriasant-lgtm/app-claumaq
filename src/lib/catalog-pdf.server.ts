@@ -11,6 +11,7 @@ const ATTACHED_SUPRITECS_PDF_REL =
   "public/assets/aistudio/SUPRITECS_CAT_LOGO_2025__1__cd620a52.pdf";
 const ATTACHED_UPX_PDF_REL =
   "public/assets/aistudio/Catalo_Geral_UPX_Interativo_03_26__1__87290301.pdf";
+const ATTACHED_FRILUX_PDF_REL = "public/assets/aistudio/catalogo_ea99e848.pdf";
 const MAX_PDF_BYTES = 15 * 1024 * 1024;
 
 const EXTRACTION_SCHEMA = {
@@ -117,7 +118,12 @@ function mapGeminiError(error: unknown): Error {
 export async function extractCatalogProductsFromPdf(params: {
   pdfBase64?: string | undefined;
   preset?:
-    "rhino-2025-2026" | "refrirangel-catalogo-ii" | "supritecs-2025" | "upx-2026" | undefined;
+    | "rhino-2025-2026"
+    | "refrirangel-catalogo-ii"
+    | "supritecs-2025"
+    | "upx-2026"
+    | "frilux-2023"
+    | undefined;
   fileName?: string | undefined;
   siteCategories: string[];
 }): Promise<CatalogPdfExtractionResult> {
@@ -134,7 +140,8 @@ export async function extractCatalogProductsFromPdf(params: {
     params.preset === "rhino-2025-2026" ||
     params.preset === "refrirangel-catalogo-ii" ||
     params.preset === "supritecs-2025" ||
-    params.preset === "upx-2026"
+    params.preset === "upx-2026" ||
+    params.preset === "frilux-2023"
   ) {
     const rel =
       params.preset === "refrirangel-catalogo-ii"
@@ -143,7 +150,9 @@ export async function extractCatalogProductsFromPdf(params: {
           ? ATTACHED_SUPRITECS_PDF_REL
           : params.preset === "upx-2026"
             ? ATTACHED_UPX_PDF_REL
-            : ATTACHED_RHINO_PDF_REL;
+            : params.preset === "frilux-2023"
+              ? ATTACHED_FRILUX_PDF_REL
+              : ATTACHED_RHINO_PDF_REL;
     const absPath = path.resolve(process.cwd(), rel);
     const buffer = await fs.readFile(absPath);
     base64Data = buffer.toString("base64");
